@@ -1,0 +1,12 @@
+# private
+.vscode
+
+# directory
+dist
+artifact
+
+__pycache__
+*.egg-info
+
+# python file
+*.spec
