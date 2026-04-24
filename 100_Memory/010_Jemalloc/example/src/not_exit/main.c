@@ -1,27 +1,28 @@
 // clang-format off
 /**
  * @brief 此用例中，进程不会结束，开启编写内存泄露选项后，部分内存未被释放。
- *  因为进程不会退出，故MALLOC_CONF选项中的prof_final参数不起作用
+ * 因为进程不会退出，故 `MALLOC_CONF` 选项中的 `prof_final` 参数不起作用。
  * 
  * @details
- * (1) 编译文件：
+ * - (1) 编译文件：
  * make clean
  * make plat=x86 process_type=not_exit -B
  * mkdir -p -m 777 ./heap && rm -rf ./heap/\*
- * (2) 不退出的进程配置的环境变量与退出的进程稍有不同，一般如下：
+ *
+ * - (2) 不退出的进程配置的环境变量与退出的进程稍有不同，一般如下：
  * export MALLOC_CONF=prof:true,prof_leak:true,lg_prof_interval:18,lg_prof_sample:16,prof_prefix:./heap/x86
  * 
- * (3) 上述环境变量中：
- *  prof:true               开启后，剖析进程的内存申请操作
- *  prof_leak:true          开启后，生成转储后的内存报告文件
- *  lg_prof_interval:18     生成转储文件的间隔，2^18字节
- *  lg_prof_sample:16       内存分配采样的间隔，2^16字节
- *  prof_prefix:./heap/x86  转储的 heap 文件前缀
+ * - (3) 上述环境变量中：
+ * prof:true                开启后，剖析进程的内存申请操作
+ * prof_leak:true           开启后，生成转储后的内存报告文件
+ * lg_prof_interval:18      生成转储文件的间隔，2^18 字节
+ * lg_prof_sample:16        内存分配采样的间隔，2^16 字节
+ * prof_prefix:./heap/x86   转储的 heap 文件前缀
  * 
- * (4) 进程运行一段时间后，选取前后几份 heap 文件，通过 jeprof 解析。
+ * - (4) 进程运行一段时间后，选取前后几份 heap 文件，通过 jeprof 解析。
  * 
- * (5) txt 文件：
- *  1) 第10份 heap 文件，解析后：
+ * - (5) txt 文件：
+ * - (5.1) 第10份 heap 文件，解析后：
  *      Total: 196035 B
  *             0   0.0%   0.0%   115363  58.8% _GLOBAL__sub_I_eh_alloc.cc
  *        115363  58.8%  58.8%   115363  58.8% _GLOBAL__sub_I_eh_alloc.cc (inline)
@@ -31,7 +32,7 @@
  *             0   0.0%  58.8%    80672  41.2% _start
  *         80672  41.2% 100.0%    80672  41.2% ex_alloc
  *             0   0.0% 100.0%    80672  41.2% main
- *  2) 第221份 heap 文件，解析后：
+ * - (5.1) 第221份 heap 文件，解析后：
  *      Total: 599397 B
  *             0   0.0%   0.0%   484034  80.8% __libc_start_main
  *             0   0.0%   0.0%   484034  80.8% _start
@@ -41,12 +42,13 @@
  *        115363  19.2% 100.0%   115363  19.2% _GLOBAL__sub_I_eh_alloc.cc (inline)
  *             0   0.0% 100.0%   115363  19.2% __do_global_ctors_aux
  *             0   0.0% 100.0%   115363  19.2% __static_initialization_and_destruction_0 (inline)
- *      可以看到 main 函数的内存占用显著增加，并且进一步指向了 ex_alloc。说明 ex_alloc 是导致内存泄漏的元凶。
+ * 可以看到 main 函数的内存占用显著增加，并且进一步指向了 ex_alloc。
+ * 说明 ex_alloc 是导致内存泄漏的元凶。
  * 
- * (6) 根据 heap 文件作对比。
- *  jeprof 脚本提供了 heap 文件比对的功能。运行命令：
- *  jeprof ./bin/x86/main --base=./heap/x86.1301311.10.i10.heap ./heap/x86.1301311.221.i221.heap --text
- *  打印如下：
+ * - (6) 根据 heap 文件作对比。
+ * jeprof 脚本提供了 heap 文件比对的功能。运行命令：
+ * jeprof ./bin/x86/main --base=./heap/x86.1301311.10.i10.heap ./heap/x86.1301311.221.i221.heap --text
+ * 打印如下：
  *  Using local file ./bin/x86/main.
  *  Using local file ./heap/x86.1301311.221.i221.heap.
  *  Total: 0.4 MB
@@ -54,17 +56,18 @@
  *      0.0   0.0% 100.0%      0.4 100.0% __libc_start_main
  *      0.0   0.0% 100.0%      0.4 100.0% _start
  *      0.0   0.0% 100.0%      0.4 100.0% main
- *  上述，有正符号说明内存存在泄漏，可以看到是 `ex_alloc` 函数导致的，从10~221泄漏了约0.4MB。
+ * 上述，有正符号说明内存存在泄漏，可以看到是 `ex_alloc` 函数导致的，
+ * 从 10~221 泄漏了约 0.4MB。
  * 
- * (7) dot 文件：
- *  文本的形象程度不如图片，jeprof 提供了根据 heap 文件生成 dot 文件的功能。
- *  进一步的，通过一些工具可将 dot 文件转换为 html 等格式的文件。
- *  jeprof --show_bytes ./bin/x86/main ./heap/x86.1301311.10.i10.heap --dot > ./x86.1301311.10.i10.dot
- *  jeprof --show_bytes ./bin/x86/main ./heap/x86.1301311.221.i221.heap --dot > x86.1301311.221.i221.dot
- *  生成 dot 文件后，我这里使用 graphviz 将 dot 转为 html：
- *  dot -Tsvg ./x86.1301311.10.i10.dot > ./x86.1301311.10.i10.html
- *  dot -Tsvg ./x86.1301311.221.i221.dot > ./x86.1301311.221.i221.html
- *  上述一系列文件，存放在 material 目录下，供参考
+ * - (7) dot 文件：
+ * 文本的形象程度不如图片，jeprof 提供了根据 heap 文件生成 dot 文件的功能。
+ * 进一步的，通过一些工具可将 dot 文件转换为 html 等格式的文件。
+ * jeprof --show_bytes ./bin/x86/main ./heap/x86.1301311.10.i10.heap --dot > ./x86.1301311.10.i10.dot
+ * jeprof --show_bytes ./bin/x86/main ./heap/x86.1301311.221.i221.heap --dot > x86.1301311.221.i221.dot
+ * 生成 dot 文件后，我这里使用 graphviz 将 dot 转为 html：
+ * dot -Tsvg ./x86.1301311.10.i10.dot > ./x86.1301311.10.i10.html
+ * dot -Tsvg ./x86.1301311.221.i221.dot > ./x86.1301311.221.i221.html
+ * 上述一系列文件，存放在 material 目录下，供参考
  */
 // clang-format on
 
@@ -85,19 +88,19 @@
 
 /**
  * @details
- * (1) 计算得 str_arr_t 结构体大小为：
- *  sizeof(int) * EX_HEAP_SIZE = 26664(B)
- *  每次泄露的结构体内存数量为1，根据采样间隔公式有：
- *  2 ^ x = 26664 * 1
- *  进一步有：
- *  x = log2 ^ 26664 ≈ 14.703
- *  所以此处采样间隔可设置为15或16
+ * - (1) 计算得 str_arr_t 结构体大小为：
+ * sizeof(int) * EX_HEAP_SIZE = 26664(B)
+ * 每次泄露的结构体内存数量为 1，根据采样间隔公式有：
+ * 2 ^ x = 26664 * 1
+ * 进一步有：
+ * x = log2 ^ 26664 ≈ 14.703
+ * 所以此处采样间隔可设置为 15 或 16。
  *
- * (2) 实际定位内存问题时，假设存在内存泄漏，可以通过 top
- *  等命令观察泄漏的严重程度。
- *  假设泄漏的比较大，那么 lg_prof_interval 和
- *  lg_prof_sample 可以配置的大一些，只要内存时持续增长的，
- *  那么采样间隔即使比较大，只要运行一段时间，一般也可以定位到问题
+ * - (2) 实际定位内存问题时，假设存在内存泄漏，可以通过 top
+ * 等命令观察泄漏的严重程度。
+ * 假设泄漏的比较大，那么 lg_prof_interval 和
+ * lg_prof_sample 可以配置的大一些，只要内存时持续增长的，
+ * 那么采样间隔即使比较大，只要运行一段时间，一般也可以定位到问题。
  */
 typedef struct {
   int elem[EX_HEAP_SIZE];
@@ -154,7 +157,7 @@ int main() {
       usleep(150 * 1000);
     }
 
-    // ptr_rise: EX_IS_LEAK为1时少释放一块内存
+    // ptr_rise: EX_IS_LEAK 为 1 时少释放一块内存。
     for (j = 0; j < (NB_EX_HEAP - EX_IS_LEAK); j++) {
       if (ptr_rise[j]) {
         free(ptr_rise[j]);

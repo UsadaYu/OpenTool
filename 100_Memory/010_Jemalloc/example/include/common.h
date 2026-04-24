@@ -1,11 +1,11 @@
-#ifndef EXAMPLE_COMMON_H
-#define EXAMPLE_COMMON_H
+#pragma once
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
-void *ex_alloc(int size);
+#if !defined(_MSC_VER)
+#  include <unistd.h>
+#endif
 
-#endif // EXAMPLE_COMMON_H
+void *ex_alloc(size_t size);

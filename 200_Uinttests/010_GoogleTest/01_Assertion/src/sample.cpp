@@ -7,7 +7,7 @@ bool oddEvenJudge(int num) {
 
 /**
  * 找出数组中的最大值。
- * 成功返回true 1，失败返回false 0，结果返回arr_max_num
+ * 成功返回 true，失败返回 false，结果返回 arr_max_num
  */
 bool arrMaxNumFind(int *arr, int len, int *arr_max_num) {
   int i;
@@ -38,8 +38,7 @@ int divide(int a, int b) {
 #endif
 
 /**
- * 判断互质数。
- * 即判断是否有除了1以外的公约数，没有则返回 true
+ * 判断互质数。即判断是否有除了 1 以外的公约数，没有则返回 true
  */
 bool mutualPrime(int m, int n) {
   int i;

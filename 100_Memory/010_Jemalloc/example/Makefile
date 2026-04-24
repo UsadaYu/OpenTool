@@ -1,10 +1,10 @@
 plat ?= x86
 jemalloc ?= true
 
-# 是否让代码泄露，true：有内存泄漏；false：无内存泄漏
+# 是否让代码泄露，true：有内存泄漏；false：无内存泄漏。
 is_leak ?= true
 
-# 进程是否停止，对应src目录下的exit或not_exit
+# 进程是否停止，对应 src 目录下的 exit 或 not_exit。
 process_type ?= not_exit
 
 CROSS ?=

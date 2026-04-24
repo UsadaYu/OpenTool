@@ -57,12 +57,10 @@ testing::AssertionResult elemChange(int *num) {
 }
 TEST(elemChangeSuite, elemChangeTestCase) {
   int num = 5;
-  std::cout << "Before testing::AssertionSuccess "
-               "elemChange() function num = "
+  std::cout << "Before testing::AssertionSuccess elemChange() function num = "
             << num << std::endl;
   EXPECT_TRUE(elemChange(&num));
-  std::cout << "After testing::AssertionSuccess "
-               "elemChange() function num = "
+  std::cout << "After testing::AssertionSuccess elemChange() function num = "
             << num << std::endl;
 }
 
@@ -112,49 +110,46 @@ TEST(topicTest, TopicTest) {
  * 在特定的文件和行号产生失败，不终止测测试用例
  *
  * - (5) ASSERT_EQ()
- * ASSERT_* 系列断言，失败时终止当前测试用例，
+ * `ASSERT_*` 系列断言，失败时终止当前测试用例，
  * 其它测试用例和测试套件的执行不受影响
  *
  * - (6) EXPECT_EQ()
- * EXPECT_* 系列断言，失败时不终止当前测试用例
+ * `EXPECT_*` 系列断言，失败时不终止当前测试用例
  */
 #if 0
 TEST(succeedAndFailSuite, succeedAndFailTestCase1) {
   switch (5) {
-    case 1:
-      /* 此断言没有任何作用，无论如何都没有任何输出 */
-      SUCCEED() << "Success()";
-      break;
-    case 2:
-      /**
-       * 使用 FAIL() 出错后用例不会继续运行，相当于 `ASSERT_*`
-       */
-      FAIL() << "Fail(), stop";
-      break;
-    case 3:
-      /**
-       * 使用 ADD_FAILURE()
-       * 出错后会继续运行，相当于 `EXPECT_*`
-       */
-      ADD_FAILURE() << "ADD_FAILURE(), continue";  //
-      break;
-    case 4:
-      /**
-       * 使./ut_test.cpp文件的的第3行出错。
-       * 一般来说，如果判断某处发生错误是因为某文件某位置，可以用此断言
-       */
-      ADD_FAILURE_AT(__FILE__, 3)
-          << __FILE__ << " line 3 may have an error";
-      break;
-    case 5:
-      /* `ASSERT_*` 类断言出错后将终止当前测试用例 */
-      ASSERT_EQ(0, oddEvenJudge(1)) << "ASSERT_EQ, stop";
-      break;
-    case 6:
-      /* `EXPECT_*` 类断言出错后不会终止当前测试用例 */
-      EXPECT_EQ(0, oddEvenJudge(1))
-          << "EXPECT_EQ, continue";
-      break;
+  case 1:
+    /* 此断言没有任何作用，无论如何都没有任何输出 */
+    SUCCEED() << "Success()";
+    break;
+  case 2:
+    /**
+     * 使用 FAIL() 出错后用例不会继续运行，相当于 `ASSERT_*`
+     */
+    FAIL() << "Fail(), stop";
+    break;
+  case 3:
+    /**
+     * 使用 ADD_FAILURE() 出错后会继续运行，相当于 `EXPECT_*`
+     */
+    ADD_FAILURE() << "ADD_FAILURE(), continue"; //
+    break;
+  case 4:
+    /**
+     * 使 `<test>.cpp` 文件的的第 3 行出错。
+     * 一般来说，如果判断某处发生错误是因为某文件某位置，可以用此断言
+     */
+    ADD_FAILURE_AT(__FILE__, 3) << __FILE__ << " line 3 may have an error";
+    break;
+  case 5:
+    /* `ASSERT_*` 类断言出错后将终止当前测试用例 */
+    ASSERT_EQ(0, oddEvenJudge(1)) << "ASSERT_EQ, stop";
+    break;
+  case 6:
+    /* `EXPECT_*` 类断言出错后不会终止当前测试用例 */
+    EXPECT_EQ(0, oddEvenJudge(1)) << "EXPECT_EQ, continue";
+    break;
   }
 
   /**
@@ -190,15 +185,11 @@ TEST(numberCompareSuite, numberCompareTestCase) {
   int arrMaxNumFindArr2[] = {3, 0, 7, 1, -4};
   int max_res1;
 
-  EXPECT_FALSE(
-      arrMaxNumFind(arrMaxNumFindArr1, 1, &max_res1));
-  EXPECT_FALSE(
-      arrMaxNumFind(arrMaxNumFindArr2, 0, &max_res1));
-  EXPECT_TRUE(
-      arrMaxNumFind(arrMaxNumFindArr2,
-                    sizeof(arrMaxNumFindArr2) /
-                        sizeof(arrMaxNumFindArr2[0]),
-                    &max_res1));
+  EXPECT_FALSE(arrMaxNumFind(arrMaxNumFindArr1, 1, &max_res1));
+  EXPECT_FALSE(arrMaxNumFind(arrMaxNumFindArr2, 0, &max_res1));
+  EXPECT_TRUE(arrMaxNumFind(
+    arrMaxNumFindArr2, sizeof(arrMaxNumFindArr2) / sizeof(arrMaxNumFindArr2[0]),
+    &max_res1));
   EXPECT_EQ(7, max_res1) << "Function arrMaxNumFind error";
 }
 #endif
@@ -246,8 +237,7 @@ TEST(stringCompareSuite, stringCompareTestCase) {
 #if 0
 TEST(floatCompareSuite, floatCompareTestCase) {
   /* 浮点数差值在误差范围内，通过 */
-  EXPECT_DOUBLE_EQ(1.33333333333333333,
-                   1.33333333333333334);
+  EXPECT_DOUBLE_EQ(1.33333333333333333, 1.33333333333333334);
 
   /* 浮点数差值超过误差范围，不通过 */
   EXPECT_DOUBLE_EQ(1.3333333, 1.3333334);
@@ -272,8 +262,8 @@ TEST(floatCompareSuite, floatCompareTestCase) {
  *
  * @details
  * - (1) EXPECT_THROW(status1, status2)
- * 函数抛出异常，且status1=status2则通过；
- * 若函数不抛出异常，或抛出异常后status1≠status2则不通过
+ * 函数抛出异常，且 status1=status2 则通过；
+ * 若函数不抛出异常，或抛出异常后 status1≠status2 则不通过
  *
  * - (2) EXPECT_NO_THROW(status)
  * 只要抛出任何异常，就不通过；没有抛出异常通过
@@ -305,10 +295,10 @@ TEST(throwExceptionSuite, throwExceptionTestCase) {
  *
  * @details
  * - (1) EXPECT_PRED1(function, var1)
- * 为 true 通过，1表示 function 有一个形参，var1 为参数
+ * 为 true 通过，1 表示 function 有一个形参，var1 为参数
  *
  * - (2) EXPECT_PRED2(function, var1, var2)
- * 为 true 通过，2表示 function 有两个形参，var1 和 var2 为参数
+ * 为 true 通过，2 表示 function 有两个形参，var1 和 var2 为参数
  *
  * - (3) 以此类推
  */
@@ -316,17 +306,14 @@ TEST(throwExceptionSuite, throwExceptionTestCase) {
 TEST(predicateSuite, predicateTestCase1) {
   int mutualPrimeArr[] = {3, 4, 8};
 
-  /* 3和4互为质数，通过 */
-  EXPECT_PRED2(mutualPrime, mutualPrimeArr[0],
-               mutualPrimeArr[1]);
+  /* 3 和 4 互为质数，通过 */
+  EXPECT_PRED2(mutualPrime, mutualPrimeArr[0], mutualPrimeArr[1]);
 
-  /* 4和8不互为质数，不通过，提供简略的错误信息 */
-  EXPECT_TRUE(
-      mutualPrime(mutualPrimeArr[1], mutualPrimeArr[2]));
+  /* 4 和 8 不互为质数，不通过，提供简略的错误信息 */
+  EXPECT_TRUE(mutualPrime(mutualPrimeArr[1], mutualPrimeArr[2]));
 
-  /* 4和8不互为质数，不通过，提供详细的错误信息 */
-  EXPECT_PRED2(mutualPrime, mutualPrimeArr[1],
-               mutualPrimeArr[2]);
+  /* 4 和 8 不互为质数，不通过，提供详细的错误信息 */
+  EXPECT_PRED2(mutualPrime, mutualPrimeArr[1], mutualPrimeArr[2]);
 
   // clang-format off
 /**
@@ -373,11 +360,9 @@ TEST(predicateSuite, predicateTestCase2) {
                &max_res2);
 #  else
   /* 编译不会报错 */
-  EXPECT_TRUE(
-      arrMaxNumFind(arrMaxNumFindArr3,
-                    sizeof(arrMaxNumFindArr3) /
-                        sizeof(arrMaxNumFindArr3[0]),
-                    &max_res2));
+  EXPECT_TRUE(arrMaxNumFind(
+    arrMaxNumFindArr3, sizeof(arrMaxNumFindArr3) / sizeof(arrMaxNumFindArr3[0]),
+    &max_res2));
 #  endif
 }
 #endif
@@ -400,29 +385,25 @@ TEST(predicateSuite, predicateTestCase2) {
  * - (3) 以此类推
  */
 #if 0
-testing::AssertionResult primeJug(const char *m_expr,
-                                  const char *n_expr,
-                                  int m, int n) {
+testing::AssertionResult primeJug(const char *m_expr, const char *n_expr, int m,
+                                  int n) {
   if (mutualPrime(m, n)) {
     return testing::AssertionSuccess();
   } else {
     return testing::AssertionFailure()
-           << m_expr << " and " << n_expr << " (" << m
-           << " and " << n << ") are not mutually prime, "
-           << "as they have a common divisor "
-           << smallestPrime(m, n);
+      << m_expr << " and " << n_expr << " (" << m << " and " << n
+      << ") are not mutually prime, as they have a common divisor "
+      << smallestPrime(m, n);
   }
 }
 TEST(predicateFormatSuite, predicateFormatTestCase1) {
   int primeJugArr1[] = {3, 4, 8};
 
   /* 通过 */
-  EXPECT_PRED_FORMAT2(primeJug, primeJugArr1[0],
-                      primeJugArr1[1]);
+  EXPECT_PRED_FORMAT2(primeJug, primeJugArr1[0], primeJugArr1[1]);
 
   /* 不通过，并打印自定义错误信息 */
-  EXPECT_PRED_FORMAT2(primeJug, primeJugArr1[1],
-                      primeJugArr1[2]);
+  EXPECT_PRED_FORMAT2(primeJug, primeJugArr1[1], primeJugArr1[2]);
 
   // clang-format off
 /**
@@ -449,14 +430,18 @@ TEST(predicateFormatSuite, predicateFormatTestCase1) {
  *
  * EXPECT_PRED和EXPECT_PRED_FORMAT的异同
  * 相同点：
- * (1) 两个断言都是根据提供的函数和形参测试错误
- * (2) 两个断言都可以根据函数参数数量动态地扩展
+ * - (1) 两个断言都是根据提供的函数和形参测试错误
+ *
+ * - (2) 两个断言都可以根据函数参数数量动态地扩展
  *
  * 不同点：
- * (1) EXPECT_PRED 只能用于非 testing::AssertionResult 定义的外部函数测试检验
- * (2) EXPECT_PRED_FORMAT 只能用于 testing::AssertionResult 定义的内部函数测试检验
- * (3) EXPECT_PRED 不能修改函数(非 testing::AssertionResult 定义)形参
- * (4) EXPECT_PRED_FORMAT 可以修改函数(testing::AssertionResult 定义)形参
+ * - (1) EXPECT_PRED 只能用于非 testing::AssertionResult 定义的外部函数测试检验
+ *
+ * - (2) EXPECT_PRED_FORMAT 只能用于 testing::AssertionResult 定义的内部函数测试检验
+ *
+ * - (3) EXPECT_PRED 不能修改函数(非 testing::AssertionResult 定义)形参
+ *
+ * - (4) EXPECT_PRED_FORMAT 可以修改函数(testing::AssertionResult 定义)形参
  *
  * EXPECT_TRUE 和 EXPECT_PRED_FORMAT 的异同
  * 相同点：
@@ -471,8 +456,7 @@ TEST(predicateFormatSuite, predicateFormatTestCase1) {
  */
 // clang-format on
 #if 0
-testing::AssertionResult formatElemChange(
-    const char *num_expr, int *num) {
+testing::AssertionResult formatElemChange(const char *num_expr, int *num) {
   *num = (*num) + 10;
 
   /* 输出字符串 "**(&num): " */
@@ -523,8 +507,7 @@ TEST(predicateFormatSuite, predicateFormatTestCase2) {
 #if 0
 TEST(deathSuiteDeathTest, deathTestCase1) {
   /**
-   * 函数调用 exit() 退出进程，
-   * 并且有相关错误信息被捕获，通过
+   * 函数调用 exit() 退出进程，并且有相关错误信息被捕获，通过
    */
   EXPECT_DEATH(deathFunc(), "Death func");
 
@@ -550,8 +533,7 @@ TEST(deathSuiteDeathTest, deathTestCase1) {
  * @brief EXPECT_DEATH 使用注意事项
  *
  * @details
- * EXPECT_DEATH(function, info)，
- * 通过此断言需要满足以下条件：
+ * EXPECT_DEATH(function, info)，通过此断言需要满足以下条件：
  * - (1) 需要满足被测试函数会引发进程终止，
  * 并且必须是错误终止而不是正常终止
  *
@@ -643,26 +625,22 @@ TEST(deathSuiteDeathTest, deathTestCase3) {
  * @brief   EXPECT_DEATH_IF_SUPPORTED 使用注意事项
  *
  * @details
- * 假设某个嵌入式系统没有处理异常的能力，
- * 系统环境不满足死亡测试的条件。
+ * 假设某个嵌入式系统没有处理异常的能力，系统环境不满足死亡测试的条件。
  * 那么此断言在这个系统中将不会执行死亡测试。
- * 如果使用 EXPECT_DEATH，那么无论环境如何，
- * 都会强执行死亡测试。
+ * 如果使用 EXPECT_DEATH，那么无论环境如何，都会强执行死亡测试。
  * 显然 EXPECT_DEATH_IF_SUPPORTED 相对温和。
  *
  * 所以如果需要死亡测试，
- * 那么尽量使用 EXPECT_DEATH_IF_SUPPORTED 而不是
- * EXPECT_DEATH。
- * 在环境允许时，EXPECT_DEATH_IF_SUPPORTED 和
- * EXPECT_DEATH 完全相同，参考 EXPECT_DEATH 用法即可
+ * 那么尽量使用 EXPECT_DEATH_IF_SUPPORTED 而不是 EXPECT_DEATH。
+ * 在环境允许时，EXPECT_DEATH_IF_SUPPORTED 和 EXPECT_DEATH 完全相同，
+ * 参考 EXPECT_DEATH 用法即可
  */
 #if 0
 // 此断言效果演示需要特定条件，故跳过
 #endif
 
 /**
- * @brief 关于 EXPECT_EXIT 通过 testing::ExitedWithCode()
- *  指定错误码
+ * @brief 关于 EXPECT_EXIT 通过 testing::ExitedWithCode() 指定错误码
  *
  * @details
  * - (1) 使用 testing::ExitedWithCode() 指定函数退出状态码，
@@ -694,14 +672,12 @@ TEST(deathSuiteDeathTest, deathTestCase3) {
   EXPECT_EXIT(exit(-1), testing::ExitedWithCode(-1), ".*");
 
   /* 退出状态码为 error_code - 256. 通过 */
-  EXPECT_EXIT(exit(-5), testing::ExitedWithCode(251),
-              ".*");
+  EXPECT_EXIT(exit(-5), testing::ExitedWithCode(251), ".*");
 }
 #endif
 
 /**
- * @brief 关于 EXPECT_EXIT 通过 testing::KilledBySignal()
- *  指定错误码
+ * @brief 关于 EXPECT_EXIT 通过 testing::KilledBySignal() 指定错误码
  *
  * @details
  * - (1) 使用 testing::KilledBySignal() 指定函数退出状态码，
@@ -713,12 +689,10 @@ TEST(deathSuiteDeathTest, deathTestCase3) {
 #if 0
 TEST(deathSuiteDeathTest, deathTestCase4) {
   /* 发送的信号和终止进程的信号不同，不通过 */
-  EXPECT_EXIT(signalHandler(),
-              testing::KilledBySignal(SIGKILL), ".*");
+  EXPECT_EXIT(signalHandler(), testing::KilledBySignal(SIGKILL), ".*");
 
   /* 发送的信号和终止进程的信号相同，通过 */
-  EXPECT_EXIT(signalHandler(),
-              testing::KilledBySignal(SIGINT), ".*");
+  EXPECT_EXIT(signalHandler(), testing::KilledBySignal(SIGINT), ".*");
 }
 #endif
 
@@ -728,8 +702,7 @@ TEST(deathSuiteDeathTest, deathTestCase4) {
  * @details
  * - (1) 调用 RUN_ALL_TESTS 即表示运行所有测试用例。
  *
- * - (2) 调用 RUN_ALL_TESTS 前,
- * 必须调用 testing::InitGoogleTest() 初始化
+ * - (2) 调用 RUN_ALL_TESTS 前, 必须调用 testing::InitGoogleTest() 初始化
  */
 GTEST_API_ int main(int argc, char **argv) {
   testing::InitGoogleTest(&argc, argv);

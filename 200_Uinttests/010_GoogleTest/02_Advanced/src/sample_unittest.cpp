@@ -28,8 +28,7 @@
   }
 
 /**
- * @brief testing::StaticAssertTypeEq<T1, T2>()
- * 的类型检测
+ * @brief testing::StaticAssertTypeEq<T1, T2>() 的类型检测
  *
  * @details
  * - (1) C++ 中，可能会用到模板特性。
@@ -54,23 +53,21 @@ class assertTypeEqual {
     testing::StaticAssertTypeEq<int, T>();
   }
 
-  static void infoPrt() {
-    std::cout << __func__ << std::endl;
-  }
+  static void infoPrt() { std::cout << __func__ << std::endl; }
 };
 
 class assertTypeEqualFunction {
  public:
   void assertTypeEqualTestFunc1() {
     /**
-     * bool类型，不调用类型判断，即使类型错误编译也不会报错
+     * bool 类型，不调用类型判断，即使类型错误编译也不会报错
      */
     assertTypeEqual<bool>::infoPrt();
   }
 
   void assertTypeEqualTestFunc2() {
     /**
-     * int类型，调用类型判断，类型匹配，编译不会报错
+     * int 类型，调用类型判断，类型匹配，编译不会报错
      */
     assertTypeEqual<int>::typeEq();
   }
@@ -84,11 +81,13 @@ class assertTypeEqualFunction {
 };
 
 /**
- * C语言中，如果某变量类型不确定，
+ * C 语言中，如果某变量类型不确定，
  * 或函数返回类型不确定也可以通过此函数测试，
  * 不过一般实用性不高
  */
-static int assertTypeEqualCFunction() { return 0; }
+static int assertTypeEqualCFunction() {
+  return 0;
+}
 void assertTypeEqualCTest() {
   int var1;
   double var2;
@@ -97,8 +96,7 @@ void assertTypeEqualCTest() {
   assertTypeEqual<typeof(var1)>::typeEq();
 
   /* 编译不会报错 */
-  assertTypeEqual<
-      typeof(assertTypeEqualCFunction())>::typeEq();
+  assertTypeEqual<typeof(assertTypeEqualCFunction())>::typeEq();
 
 #  if 0
   /* 编译报错 */
@@ -122,19 +120,18 @@ void assertTypeEqualCTest() {
  * 这种设计其实没有问题，因为如果新的线程是一个死循环，
  * 那么阻塞测试用例会变得极其不合理
  * 
- * - (3) 假设被测试的函数存在异步关系，比如函数A处于线程1，函数B处于线程2；
- * 函数A依赖于函数B的运行结果，如果函数B没有运行完，函数A就必须等待。
+ * - (3) 假设被测试的函数存在异步关系，比如函数 A 处于线程 1，函数 B 处于线程 2；
+ * 函数 A 依赖于函数 B 的运行结果，如果函数 B 没有运行完，函数 A 就必须等待。
  * 如果存在上述情况，通常解决的方式是在测试用例中，
- * 调用函数A前适当添加延时，除此之外暂时没有更好的办法
+ * 调用函数 A 前适当添加延时，除此之外暂时没有更好的办法
  */
 // clang-format on
 #if 1
 /**
- * 以下这个例子证明了在多线程情况下，
- * 测试用例不会因为新的线程而阻塞。
+ * 以下这个例子证明了在多线程情况下，测试用例不会因为新的线程而阻塞。
  * 测试用例 mulThrdTestCase1 中，
  * 通过线程改变了 mulThrdSourceVar 的值；
- * 但是 mulThrdSourceVar 的改变存在0.5秒的延时。
+ * 但是 mulThrdSourceVar 的改变存在 0.5 秒的延时。
  * 在延时时，测试用例直接来到了 mulThrdTestCase2，
  * 所以测试用例 mulThrdTestCase2 不通过。
  */
@@ -200,21 +197,25 @@ class fixtureSuite : public testing::Test {
  protected:
   static void SetUpTestSuite() {
     /* 打印1次 */
-    std::cout << ">>>>>>>>>>>> " << __func__
-              << ", start! <<<<<<<<<<<<" << std::endl;
+    std::cout << ">>>>>>>>>>>> " << __func__ << ", start! <<<<<<<<<<<<"
+              << std::endl;
   }
 
   /* 打印多次    */
   CLASS_SET_TEAR_COUNT();
 
-  /* 打印1次 */
+  /* 打印 1 次 */
   static void TearDownTestSuite() {
-    std::cout << ">>>>>>>>>>>> " << __func__
-              << ", stop! <<<<<<<<<<<<" << std::endl;
+    std::cout << ">>>>>>>>>>>> " << __func__ << ", stop! <<<<<<<<<<<<"
+              << std::endl;
   }
 };
-TEST_F(fixtureSuite, fixtureTestCase1) { EXPECT_EQ(2, 2); }
-TEST_F(fixtureSuite, fixtureTestCase2) { EXPECT_EQ(3, 3); }
+TEST_F(fixtureSuite, fixtureTestCase1) {
+  EXPECT_EQ(2, 2);
+}
+TEST_F(fixtureSuite, fixtureTestCase2) {
+  EXPECT_EQ(3, 3);
+}
 #endif
 
 /**
@@ -229,7 +230,7 @@ TEST_F(fixtureSuite, fixtureTestCase2) { EXPECT_EQ(3, 3); }
 TEST(gtestSkipSuite, gtestSkipTestCase1) {
   EXPECT_EQ(0, 1);  // 不通过
   if (1) {
-    /* 跳过当前测试用例内后续所有代码，显示SKIPPED */
+    /* 跳过当前测试用例内后续所有代码，显示 SKIPPED */
     GTEST_SKIP() << "Skipping single test";
   }
   EXPECT_EQ(0, 1);  // 跳过
@@ -247,11 +248,9 @@ TEST(gtestSkipSuite, gtestSkipTestCase2) {
  * 追踪内部测试函数的具体出错位置
  *
  * @details
- * - (1) 如果一个自定义的测试函数被多次调用，
- * 并且测试错误发生在测试函数内部，
+ * - (1) 如果一个自定义的测试函数被多次调用，并且测试错误发生在测试函数内部，
  * 那么报错位置也在对应的函数内部而不是调用处。
- * 这导致了如果希望发现是哪个地方调用后出错，
- * 就需要去逐一检查。
+ * 这导致了如果希望发现是哪个地方调用后出错，就需要去逐一检查。
  * SCOPED_TRACE 解决了上述问题，
  * 它可以定位发生错误的调用源，从文件到行号
  *
@@ -276,7 +275,7 @@ TEST(scopedTraceSuite, scopedTraceTestCase) {
      * "internalTestFunction flag 1" 会被忽略
      */
     SCOPED_TRACE("internalTestFunction flag 1");
-    internalTestFunction(1);  // 测试通过
+    internalTestFunction(1); // 测试通过
   }
   {
     /**
@@ -286,11 +285,11 @@ TEST(scopedTraceSuite, scopedTraceTestCase) {
      * "internalTestFunction flag 2" 追踪到这个调用点
      */
     SCOPED_TRACE("internalTestFunction flag 2");
-    internalTestFunction(2);  // 测试不通过
+    internalTestFunction(2); // 测试不通过
   }
   {
     SCOPED_TRACE("internalTestFunction flag 3");
-    internalTestFunction(3);  // 测试不通过
+    internalTestFunction(3); // 测试不通过
   }
 #  else
   /**
@@ -305,7 +304,7 @@ TEST(scopedTraceSuite, scopedTraceTestCase) {
 #endif
 
 /**
- * @brief HasFailure和HasFatalFailure
+ * @brief HasFailure 和 HasFatalFailure
  *
  * @details
  * - (1) HasFailure()：bool 类型的函数。
@@ -325,8 +324,7 @@ TEST(scopedTraceSuite, scopedTraceTestCase) {
 class isHasFailureSuite : public testing::Test {
  protected:
   /**
-   * SetUp() 和 TearDown()，
-   * 不受 HasFailure 或 AESSERT_* 等影响
+   * SetUp() 和 TearDown()，不受 HasFailure 或 AESSERT_* 等影响
    */
   CLASS_SET_TEAR_COUNT();
 };
@@ -334,46 +332,43 @@ class isHasFailureSuite : public testing::Test {
 TEST_F(isHasFailureSuite, isHasFailureTestCase1) {
   EXPECT_EQ(15, 10);
   if (HasFailure()) {
-    std::cout << "There is assertion error before"
-              << std::endl;
+    std::cout << "There is assertion error before" << std::endl;
     return;
   }
-  std::cout << "Information not to be printed"
-            << std::endl;
+  std::cout << "Information not to be printed" << std::endl;
 }
 
-void fatalFailureFunction() { ASSERT_EQ(15, 10); }
+void fatalFailureFunction() {
+  ASSERT_EQ(15, 10);
+}
 TEST_F(isHasFailureSuite, isHasFailureTestCase2) {
   fatalFailureFunction();
   if (HasFatalFailure()) {
     // 此字符串将会被打印
-    std::cout << "There is fatal assertion error before"
-              << std::endl;
+    std::cout << "There is fatal assertion error before" << std::endl;
     return;
   }
-  std::cout << "Information not to be printed"
-            << std::endl;
+  std::cout << "Information not to be printed" << std::endl;
 }
 
 /**
- * 致命错误一般由AEESRT_*等断言产生；
- * 非致命错误一般由EXPECT_*等断言产生。
+ * 致命错误一般由 `AEESRT_*` 等断言产生；
+ * 非致命错误一般由 `EXPECT_*` 等断言产生。
  * 非致命错误不会使当前测试用例中断，
- * 所以在产生非致命错误后调用HasFailure是没有什么问题的。
+ * 所以在产生非致命错误后调用 `HasFailure` 是没有什么问题的。
  * 但是产生致命错误后，测试用例就会被直接终止，
  * 那为什么还用 HasFatalFailure() 判断是否产生致命错误呢？
- * 显然上述isHasFailureTestCase2测试用例已经回答了这个问题。
+ * 显然上述 `isHasFailureTestCase2` 测试用例已经回答了这个问题。
  * 如果测试用例中直接产生了致命错误，那么测试用例会被终止；
  * 但如果测试用例调用的函数产生了致命错误，测试用例不会被终止。
- * 此时便可以用HasFatalFailure()判断是否存在间接的致命错误了
+ * 此时便可以用 `HasFatalFailure()` 判断是否存在间接的致命错误了
  */
 TEST_F(isHasFailureSuite, isHasFailureTestCase3) {
   /* 测试用例内直接的致命错误，将导致整个测试用例终止 */
   ASSERT_EQ(15, 10);
   if (HasFatalFailure()) {
-    /* 此字符串将不会被打印，因为测试用例已被ASSERT_终止 */
-    std::cout << "Information not to be printed"
-              << std::endl;
+    /* 此字符串将不会被打印，因为测试用例已被 ASSERT_ 终止 */
+    std::cout << "Information not to be printed" << std::endl;
   }
 }
 #endif
@@ -408,13 +403,12 @@ class withParamSuite : public testing::TestWithParam<int> {
   CLASS_SET_TEAR_COUNT();
 };
 
-/* 此处表示用7，17，25重复地代入测试用例进行测试 */
+/* 此处表示用 7，17，25 重复地代入测试用例进行测试 */
 INSTANTIATE_TEST_SUITE_P(withParamExample, withParamSuite,
                          testing::Values(7, 17, 25));
 
 TEST_P(withParamSuite, withParamTestCase1) {
-  EXPECT_TRUE(isPrime(GetParam()))
-      << GetParam() << " is not a prime";
+  EXPECT_TRUE(isPrime(GetParam())) << GetParam() << " is not a prime";
 }
 
 TEST_F(withParamSuite, withParamTestCase2) {
@@ -427,11 +421,12 @@ TEST_F(withParamSuite, withParamTestCase2) {
  * @brief testing::TestWithParam
  * 
  * @details
- * - (1) 所有的值参数化测试都是从 testing::WithParamInterface<T> 继承的，它是一个纯接口类，
- * testing::TestWithParam 同时继承了 testing::Test 和 testing::WithParamInterface<T>
+ * - (1) 所有的值参数化测试都是从 testing::WithParamInterface<T> 继承的，
+ * 它是一个纯接口类，testing::TestWithParam 同时继承了 testing::Test 和
+ * testing::WithParamInterface<T>
  *
- * - (2) 如果在参数化测试中，希望向测试夹具中预先添加一些参数或函数，可以采用上述方式；
- * 继承 testing::Test 后再继承 testing::WithParamInterface<T>
+ * - (2) 如果在参数化测试中，希望向测试夹具中预先添加一些参数或函数，
+ * 可以采用上述方式；继承 testing::Test 后再继承 testing::WithParamInterface<T>
  */
 // clang-format on
 #if 0
@@ -439,26 +434,20 @@ TEST_F(withParamSuite, withParamTestCase2) {
 class testCustom : public testing::Test {
  protected:
   void testCustomFunction(int count) {
-    std::cout << __func__ << "count: " << count
-              << std::endl;
+    std::cout << __func__ << "count: " << count << std::endl;
   }
 };
 
 /* 继承参数化测试类 */
-class testWithParamCustomSuite
-    : public testCustom,
-      public testing::WithParamInterface<int> {
+class testWithParamCustomSuite : public testCustom,
+                                 public testing::WithParamInterface<int> {
  protected:
-  void testWithParamCustomFunction(int count) {
-    testCustomFunction(count);
-  }
+  void testWithParamCustomFunction(int count) { testCustomFunction(count); }
 };
 
-INSTANTIATE_TEST_SUITE_P(testWithParamCustomExample,
-                         testWithParamCustomSuite,
+INSTANTIATE_TEST_SUITE_P(testWithParamCustomExample, testWithParamCustomSuite,
                          testing::Values(1, 2));
-TEST_P(testWithParamCustomSuite,
-       testWithParamCustomTestCase) {
+TEST_P(testWithParamCustomSuite, testWithParamCustomTestCase) {
   testCustomFunction(GetParam());
 }
 #endif
@@ -483,52 +472,44 @@ TEST_P(testWithParamCustomSuite,
 
 #  if 0    // testing::Range(begin, end [, step])
 /**
- * begin 表示测试参数的起始值，
- * 测试参数大于等于起始值 begin)；
- * end 表示测试参数的终止值，
- * 测试参数小于终止值 end；
- * step表示步长，可不填，默认为1
+ * begin 表示测试参数的起始值，测试参数大于等于起始值 begin)；
+ * end 表示测试参数的终止值，测试参数小于终止值 end；
+ * step 表示步长，可不填，默认为 1
  */
-class testWithParamGeneratorSuite1
-    : public testing::TestWithParam<int> {
+class testWithParamGeneratorSuite1 : public testing::TestWithParam<int> {
  protected:
   CLASS_SET_TEAR_COUNT();
 };
 
 // 0，2，4
 INSTANTIATE_TEST_SUITE_P(testWithParamGeneratorExample1,
-                         testWithParamGeneratorSuite1,
-                         testing::Range(0, 5, 2));
-// 0，2，4，不包括6
+                         testWithParamGeneratorSuite1, testing::Range(0, 5, 2));
+// 0，2，4，不包括 6
 INSTANTIATE_TEST_SUITE_P(testWithParamGeneratorExample2,
-                         testWithParamGeneratorSuite1,
-                         testing::Range(0, 6, 2));
+                         testWithParamGeneratorSuite1, testing::Range(0, 6, 2));
 
-TEST_P(testWithParamGeneratorSuite1,
-       testWithParamGeneratorTestCase1) {
+TEST_P(testWithParamGeneratorSuite1, testWithParamGeneratorTestCase1) {
   std::cout << "Parameter: " << GetParam() << std::endl;
 }
 
-class testWithParamGeneratorSuite2
-    : public testing::TestWithParam<double> {
+class testWithParamGeneratorSuite2 : public testing::TestWithParam<double> {
  protected:
   CLASS_SET_TEAR_COUNT();
 };
 /**
  * 使用浮点数时模板类型必须用 double 而不能用 float，
- * 并且有整数的情况下也必须使用浮点类型，如6.0
+ * 并且有整数的情况下也必须使用浮点类型，如 6.0
  */
 INSTANTIATE_TEST_SUITE_P(testWithParamGeneratorExample1,
                          testWithParamGeneratorSuite2,
                          testing::Range(1.5, 6.0, 1.5));
-TEST_P(testWithParamGeneratorSuite2,
-       testWithParamGeneratorTestCase1) {
+TEST_P(testWithParamGeneratorSuite2, testWithParamGeneratorTestCase1) {
   std::cout << "Parameter: " << GetParam() << std::endl;
 }
 #  endif   // testing::Range(begin, end [, step])
 
 #  if 0    // testing::Values(v1, v2, ..., vN)
-/* 测试参数为{v1, v2, ..., vN} */
+/* 测试参数为 {v1, v2, ..., vN} */
 class testWithParamGeneratorSuite3
     : public testing::TestWithParam<std::string> {
  protected:
@@ -537,12 +518,9 @@ class testWithParamGeneratorSuite3
 
 INSTANTIATE_TEST_SUITE_P(testWithParamGeneratorExample1,
                          testWithParamGeneratorSuite3,
-                         testing::Values("string1",
-                                         "string2",
-                                         "string3"));
+                         testing::Values("string1", "string2", "string3"));
 
-TEST_P(testWithParamGeneratorSuite3,
-       testWithParamGeneratorTestCase1) {
+TEST_P(testWithParamGeneratorSuite3, testWithParamGeneratorTestCase1) {
   std::cout << "Parameter: " << GetParam() << std::endl;
 }
 #  endif   // testing::Values(v1, v2, ..., vN)
@@ -553,47 +531,38 @@ TEST_P(testWithParamGeneratorSuite3,
  * 将数组或容器中的元素作为测试参数，
  * 可以以迭代器范围形式传入测试参数
  */
-class testWithParamGeneratorSuite4
-    : public testing::TestWithParam<float> {
+class testWithParamGeneratorSuite4 : public testing::TestWithParam<float> {
  protected:
   CLASS_SET_TEAR_COUNT();
 
  public:
-  static std::vector<float>
-      testWithParamGeneratorContainer1;
+  static std::vector<float> testWithParamGeneratorContainer1;
   static std::set<float> testWithParamGeneratorContainer2;
   static float testWithParamGeneratorArray1[2];
 };
 
-std::vector<float> testWithParamGeneratorSuite4::
-    testWithParamGeneratorContainer1 = {1.1, 2.2};
-std::set<float> testWithParamGeneratorSuite4::
-    testWithParamGeneratorContainer2 = {4.4, 3.3};
-float testWithParamGeneratorSuite4::
-    testWithParamGeneratorArray1[2] = {5.5, 6.6};
+std::vector<float>
+  testWithParamGeneratorSuite4::testWithParamGeneratorContainer1 = {1.1, 2.2};
+std::set<float> testWithParamGeneratorSuite4::testWithParamGeneratorContainer2 =
+  {4.4, 3.3};
+float testWithParamGeneratorSuite4::testWithParamGeneratorArray1[2] = {5.5,
+                                                                       6.6};
 
 INSTANTIATE_TEST_SUITE_P(
-    testWithParamGeneratorExample1,
-    testWithParamGeneratorSuite4,
-    testing::ValuesIn(
-        testWithParamGeneratorSuite4::
-            testWithParamGeneratorContainer1.begin(),
-        testWithParamGeneratorSuite4::
-            testWithParamGeneratorContainer1.end()));
+  testWithParamGeneratorExample1, testWithParamGeneratorSuite4,
+  testing::ValuesIn(
+    testWithParamGeneratorSuite4::testWithParamGeneratorContainer1.begin(),
+    testWithParamGeneratorSuite4::testWithParamGeneratorContainer1.end()));
 INSTANTIATE_TEST_SUITE_P(
-    testWithParamGeneratorExample2,
-    testWithParamGeneratorSuite4,
-    testing::ValuesIn(
-        testWithParamGeneratorSuite4::
-            testWithParamGeneratorContainer2));
+  testWithParamGeneratorExample2, testWithParamGeneratorSuite4,
+  testing::ValuesIn(
+    testWithParamGeneratorSuite4::testWithParamGeneratorContainer2));
 INSTANTIATE_TEST_SUITE_P(
-    testWithParamGeneratorExample3,
-    testWithParamGeneratorSuite4,
-    testing::ValuesIn(testWithParamGeneratorSuite4::
-                          testWithParamGeneratorArray1));
+  testWithParamGeneratorExample3, testWithParamGeneratorSuite4,
+  testing::ValuesIn(
+    testWithParamGeneratorSuite4::testWithParamGeneratorArray1));
 
-TEST_P(testWithParamGeneratorSuite4,
-       testWithParamGeneratorTestCase1) {
+TEST_P(testWithParamGeneratorSuite4, testWithParamGeneratorTestCase1) {
   std::cout << "Parameter: " << GetParam() << std::endl;
 }
 #  endif   // testing::ValuesIn(container) or
@@ -601,18 +570,15 @@ TEST_P(testWithParamGeneratorSuite4,
 
 #  if 0    // testing::Bool()
 /* 测试参数为 {false, true} */
-class testWithParamGeneratorSuite5
-    : public testing::TestWithParam<bool> {
+class testWithParamGeneratorSuite5 : public testing::TestWithParam<bool> {
  protected:
   CLASS_SET_TEAR_COUNT();
 };
 
 INSTANTIATE_TEST_SUITE_P(testWithParamGeneratorExample1,
-                         testWithParamGeneratorSuite5,
-                         testing::Bool());
+                         testWithParamGeneratorSuite5, testing::Bool());
 
-TEST_P(testWithParamGeneratorSuite5,
-       testWithParamGeneratorTestCase1) {
+TEST_P(testWithParamGeneratorSuite5, testWithParamGeneratorTestCase1) {
   if (GetParam()) {
     std::cout << "True" << std::endl;
   } else {
@@ -628,29 +594,25 @@ TEST_P(testWithParamGeneratorSuite5,
  */
 #    if 0  // 排列组合
 class testWithParamGeneratorSuite6
-    : public testing::TestWithParam<
-          std::tuple<int, std::string>> {
+    : public testing::TestWithParam<std::tuple<int, std::string>> {
  protected:
   CLASS_SET_TEAR_COUNT();
 };
 
-INSTANTIATE_TEST_SUITE_P(
-    testWithParamGeneratorExample1,
-    testWithParamGeneratorSuite6,
-    testing::Combine(testing::Range(1, 3),
-                     testing::Values("string1",
-                                     "string2")));
+INSTANTIATE_TEST_SUITE_P(testWithParamGeneratorExample1,
+                         testWithParamGeneratorSuite6,
+                         testing::Combine(testing::Range(1, 3),
+                                          testing::Values("string1",
+                                                          "string2")));
 
-TEST_P(testWithParamGeneratorSuite6,
-       testWithParamGeneratorTestCase1) {
+TEST_P(testWithParamGeneratorSuite6, testWithParamGeneratorTestCase1) {
   auto parameter = GetParam();
   auto integerParam = std::get<0>(parameter);
   auto stringParam = std::get<1>(parameter);
 
   std::cout << "Parameter: "
             << "[interger: " << integerParam << "]"
-            << "[string: " << stringParam << "]"
-            << std::endl;
+            << "[string: " << stringParam << "]" << std::endl;
 }
 #    endif // 排列组合
 
@@ -661,28 +623,26 @@ typedef struct {
   std::string stringParam;
 } testWithParamGeneratorStruct;
 
-std::vector<testWithParamGeneratorStruct>
-    testWithParamGeneratorStruct1{
-        {1, "string1"}, {2, "string2"}, {3, "string3"}};
+std::vector<testWithParamGeneratorStruct> testWithParamGeneratorStruct1 {
+  {1, "string1"},
+  {2, "string2"},
+  {3, "string3"}
+};
 
 class testWithParamGeneratorSuite7
-    : public testing::TestWithParam<
-          testWithParamGeneratorStruct> {
+    : public testing::TestWithParam<testWithParamGeneratorStruct> {
  protected:
   CLASS_SET_TEAR_COUNT();
 };
 
 INSTANTIATE_TEST_SUITE_P(
-    testWithParamGeneratorExample1,
-    testWithParamGeneratorSuite7,
-    testing::ValuesIn(
-        testWithParamGeneratorStruct1.begin(),
-        testWithParamGeneratorStruct1.end()));
+  testWithParamGeneratorExample1, testWithParamGeneratorSuite7,
+  testing::ValuesIn(testWithParamGeneratorStruct1.begin(),
+                    testWithParamGeneratorStruct1.end()));
 
-TEST_P(testWithParamGeneratorSuite7,
-       testWithParamGeneratorTestCase1) {
-  std::cout << GetParam().integerParam << ". "
-            << GetParam().stringParam << std::endl;
+TEST_P(testWithParamGeneratorSuite7, testWithParamGeneratorTestCase1) {
+  std::cout << GetParam().integerParam << ". " << GetParam().stringParam
+            << std::endl;
 }
 #    endif // 非排列组合
 
@@ -697,10 +657,8 @@ TEST_P(testWithParamGeneratorSuite7,
  * - (1) gtest 提供了参数化测试、类型化测试，
  * 类型参数化测试三种测试方式(类型化测试这里不做记录)。
  * 类型化测试注重对参数类型的测试，
- * C++ 存在 `auto`、模板等特性，
- * 所以对类型的测试有时是有必要的。
- * 至此，类型参数化测试也不难理解，
- * 即既注重对类型的测试，也注重对参数的测试
+ * C++ 存在 `auto`、模板等特性，所以对类型的测试有时是有必要的。
+ * 至此，类型参数化测试也不难理解，即既注重对类型的测试，也注重对参数的测试
  *
  * @ref
  * https://google.github.io/googletest/advanced.html#type-parameterized-tests
@@ -730,22 +688,20 @@ class withParamTypeSuite2 : public testing::Test {
  public:
   /**
    * 构造函数。
-   * 将25传递给 withParamTypeBuild1 成员变量的构造函数
+   * 将 25 传递给 withParamTypeBuild1 成员变量的构造函数
    */
   withParamTypeSuite2() : withParamTypeBuild1(25) {}
 };
 
-/* 通过TYPED_TEST_SUITE_P声明一个类型参数化测试套件 */
+/* 通过 TYPED_TEST_SUITE_P 声明一个类型参数化测试套件 */
 TYPED_TEST_SUITE_P(withParamTypeSuite2);
 
 TYPED_TEST_P(withParamTypeSuite2, withParamTypeTestCase1) {
-  TypeParam expected =
-      25;  // 类型化测试中的一个特殊用法，通过
-           // TypeParam 可获取变量类型
+  TypeParam expected = 25; // 类型化测试中的一个特殊用法，通过
+                           // TypeParam 可获取变量类型
   TypeParam actual =
-      this->withParamTypeBuild1
-          .GetPrivateValue();  // 通过 this 引用 fixture
-                               // 中的成员
+    this->withParamTypeBuild1.GetPrivateValue(); // 通过 this 引用 fixture
+                                                 // 中的成员
 
   EXPECT_EQ(expected, actual);
 }
@@ -756,18 +712,17 @@ TYPED_TEST_P(withParamTypeSuite2, withParamTypeTestCase1) {
  */
 #  if 0
 /**
- * 如下，withParamTypeTestCase2没有被注册，编译报错：
+ * 如下，withParamTypeTestCase2 没有被注册，编译报错：
  * You forgot to list test withParamTypeTestCase2
  */
 TYPED_TEST_P(withParamTypeSuite2, withParamTypeTestCase2) {
 }
 #  endif
-REGISTER_TYPED_TEST_SUITE_P(withParamTypeSuite2,
-                            withParamTypeTestCase1);
+REGISTER_TYPED_TEST_SUITE_P(withParamTypeSuite2, withParamTypeTestCase1);
 
 /**
- * using用于定义类型别名，包含int，double。
- * 表示用同一测试用例测试int类型和double类型
+ * using用于定义类型别名，包含 int，double。
+ * 表示用同一测试用例测试 int 类型和 double 类型
  */
 using withParamTypeTypes = testing::Types<int, double>;
 
@@ -775,8 +730,7 @@ using withParamTypeTypes = testing::Types<int, double>;
  * 使用 withParamTypeTypes 中的数据类型实例化
  * withParamTypeSuite2 测试套件，用于测试运行
  */
-INSTANTIATE_TYPED_TEST_SUITE_P(withParamTypeExample,
-                               withParamTypeSuite2,
+INSTANTIATE_TYPED_TEST_SUITE_P(withParamTypeExample, withParamTypeSuite2,
                                withParamTypeTypes);
 #endif
 
@@ -787,22 +741,25 @@ INSTANTIATE_TYPED_TEST_SUITE_P(withParamTypeExample,
  * @details
  * - (1) EXPECT_NONFATAL_FAILURE(statement, substring)
  * 检测当前线程是否发生断言错误，若发生，则报错时输出 substring 字符串；
- * 若当前线程没有发生断言错误，无论其它线程是否发生错误，报错时 substring 字符串都不显示。
+ * 若当前线程没有发生断言错误，无论其它线程是否发生错误，
+ * 报错时 substring 字符串都不显示。
  *
  * - (2) EXPECT_NONFATAL_FAILURE_ON_ALL_THREADS(statement, substring)
- * 检测所有线程是否发生断言错误，若有一个线程发生断言错误，则报错时输出 substring 字符串；
+ * 检测所有线程是否发生断言错误，若有一个线程发生断言错误，
+ * 则报错时输出 substring 字符串；
  * 若所有线程都没有发生断言错误，报错时 result_str 字符串不显示
  *
  * - (3) 使用上述两种断言时，若发生了错误。
  * 错误区别在于是否有 substring 字符串被打印，而不是是否发生了断言错误
  *
- * - (4) 经测试，若发生多个测试错误，无论哪个断言，substring 都不会被打印，而是以以下形式打印错误：
+ * - (4) 经测试，若发生多个测试错误，无论哪个断言，substring 都不会被打印，
+ * 而是以以下形式打印错误：
  * Expected: 1 non-fatal failure
  * Actual: 2 failures
  */
 // clang-format on
 #if 0
-/* 1表示单线程检测，0表示多线程检测 */
+/* 1 表示单线程检测，0 表示多线程检测 */
 #  define THREAD_SOLE_MUL_FLAG (1)
 
 #  if THREAD_SOLE_MUL_FLAG
@@ -832,14 +789,12 @@ void mulFatherThread() {
 TEST(threadErrorCatchSuite, threadErrorCatchTestCase) {
 #  if THREAD_SOLE_MUL_FLAG
   /* 此断言只检测当前线程，而不检测其它线程 */
-  EXPECT_NONFATAL_FAILURE(
-      soleFaterThread(),
-      "There is an error in the current thread");
+  EXPECT_NONFATAL_FAILURE(soleFaterThread(),
+                          "There is an error in the current thread");
 #  else
   /* 此断言检测所有线程 */
-  EXPECT_NONFATAL_FAILURE_ON_ALL_THREADS(
-      mulFatherThread(),
-      "At least one error in all threads");
+  EXPECT_NONFATAL_FAILURE_ON_ALL_THREADS(mulFatherThread(),
+                                         "At least one error in all threads");
 #  endif // THREAD_SOLE_MUL_FLAG
 }
 #endif

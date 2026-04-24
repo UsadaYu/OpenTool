@@ -2,7 +2,7 @@
  * make clean && make && ./bin/x86/main
  *
  * ---
-gcovr -r ./ \
+GCOV=gcov gcovr -r ./ \
 --gcov-ignore-parse-errors \
 --exclude-unreachable-branches \
 --print-summary \
@@ -21,7 +21,7 @@ gcovr -r ./ \
 /**
  * @note Call this function.
  */
-static inline void func_valid() {
+static inline void fn_valid() {
   int var = 10;
   INFO_PRINT(var);
 }
@@ -29,7 +29,7 @@ static inline void func_valid() {
 /**
  * @note Do not call this function.
  */
-static inline void func_invalid() {
+static inline void fn_invalid() {
   int var = 10;
   INFO_PRINT(var);
 }
@@ -64,7 +64,7 @@ int main() {
     }
   }
 
-  func_valid();
+  fn_valid();
 
   return 0;
 }

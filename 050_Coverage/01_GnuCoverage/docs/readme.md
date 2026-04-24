@@ -2,8 +2,6 @@
 
 ---
 
-
-
 # 1 gcov and gcovr
 
 gcov 是 gcc 自带的工具，用于代码覆盖率的检测，一般 gcov 和 gcc 一起工作。
@@ -14,8 +12,6 @@ gcov 提供了分析代码覆盖率的功能，但它生成的是一些纯文本
 
 因此，lcov、gcovr 等工具应运而生，它们可以将覆盖率报告从文本形式转化成 html、xml 等格式。
 
-
-
 ## 1.2 gcovr
 
 gcovr 支持 Linux、Windows 等系统。如果环境中有 python，gcovr 的安装会格外的简单。
@@ -24,23 +20,17 @@ gcovr 支持 Linux、Windows 等系统。如果环境中有 python，gcovr 的�
 pip install gcovr
 ```
 
-
-
 ### 1.2.1 gcovr 地址
 
 ```
 https://github.com/gcovr/gcovr
 ```
 
-
-
 ### 1.2.2 使用手册
 
 ```
 https://gcovr.com/en/stable/
 ```
-
-
 
 # 2 覆盖率统计
 
@@ -56,8 +46,6 @@ https://gcovr.com/en/stable/
 
 进程结束后，收集到的信息会被写入结果文件中。
 
-
-
 ## 2.2 覆盖率文件
 
 启用覆盖率选项，编译完成后会生成一些后缀为 `.gcno` 的文件。
@@ -70,8 +58,6 @@ https://gcovr.com/en/stable/
 
 将 `.gcov` 和 `.gcda` 文件结合分析，就能生成相关的覆盖率报告。
 
-
-
 ## 2.3 编译链接参数
 
 ### 2.3.1 编译
@@ -82,15 +68,11 @@ https://gcovr.com/en/stable/
 CFLAGS += -g -O0 --coverage
 ```
 
-
-
 ### 2.3.2 链接
 
 ```shell
 LDFLAGS += --coverage
 ```
-
-
 
 ### 2.3.3 参数说明
 
@@ -108,8 +90,6 @@ LDFLAGS += --coverage
 
 ---
 
-
-
 ## 2.4 结果获取
 
 开启覆盖率测试后，运行可执行文件，会生成 `.gcda` 文件。
@@ -118,11 +98,11 @@ LDFLAGS += --coverage
 
 但当编译环境和文件执行环境不同时，`.gcda` 文件生成的默认路径还是和 `.gcno` 一样，但是这样是行不通的。
 
-举个例子，在计算机A上编译生成了可执行文件 target，`.gcno` 文件的路径是 `/home/usadayu/gcov_demo/obj/*.gcno`。
+举个例子，在计算机 A 上编译生成了可执行文件 target，`.gcno` 文件的路径是 `/home/usadayu/gcov_demo/obj/*.gcno`。
 
-接着将 target 文件放到计算机B上执行，此时 `.gcda` 文件默认也会尝试生成到 `/home/usadayu/gcov_demo/obj/` 目录。
+接着将 target 文件放到计算机 B 上执行，此时 `.gcda` 文件默认也会尝试生成到 `/home/usadayu/gcov_demo/obj/` 目录。
 
-然而计算机B上对某些目录是否有写权限就很难说了，或者计算机B上根本没有 `/home/usadayu/` 目录。
+然而计算机 B 上对某些目录是否有写权限就很难说了，或者计算机 B 上根本没有 `/home/usadayu/` 目录。
 
 所以如果程序是在不同环境运行的，运行前需要配置 gcov 的环境变量：
 
@@ -133,21 +113,21 @@ LDFLAGS += --coverage
 
 ---
 
-上述文字描述可能比较抽象，还是以计算机A和B举例说明：
+上述文字描述可能比较抽象，还是以计算机 A 和 B 举例说明：
 
-假设 `.gcno` 文件的路径是计算机A：
+假设 `.gcno` 文件的路径是计算机 A：
 
 ```shell
 /home/usadayu/gcov_demo/obj/*.gcno
 ```
 
-可执行文件执行的路径是计算机B：
+可执行文件执行的路径是计算机 B：
 
 ```shell
 /share/usadayu/target
 ```
 
-现在希望 `.gcda` 文件生成到计算机B：
+现在希望 `.gcda` 文件生成到计算机 B：
 
 ```shell
 /share/usadayu/gcov_result/*.gcda
@@ -160,9 +140,7 @@ export GCOV_PREFIX=/share/usadayu/gcov_result/
 export GCOV_PREFIX_STRIP=4
 ```
 
-`GCOV_PREFIX_STRIP=4` 表示去掉 `/home/usadayu/gcov_demo/obj/` 这4层目录。
-
-
+`GCOV_PREFIX_STRIP=4` 表示去掉 `/home/usadayu/gcov_demo/obj/` 这 4 层目录。
 
 又比如我的配置如下：
 
@@ -171,15 +149,13 @@ export GCOV_PREFIX=/share/usadayu/gcov_result/
 export GCOV_PREFIX_STRIP=1
 ```
 
-表示只去除掉了1层目录，也就是 `/home/` 这层目录，此时 `.gcda` 文件路径为：
+表示只去除掉了 1 层目录，也就是 `/home/` 这层目录，此时 `.gcda` 文件路径为：
 
 ```shell
 /share/usadayu/gcov_result/usadayu/gcov_demo/obj/*.gcda
 ```
 
 上述两个环境变量结合使用，生成 `.gcda` 文件后可以将它们拷贝到原编译环境，再用 gcovr 等工具进行分析。
-
-
 
 # 3 gcovr 使用
 
@@ -191,11 +167,7 @@ export GCOV_PREFIX_STRIP=1
 gcovr -r .
 ```
 
-
-
 运行 gcovr 时，配置参数选项可以实现一系列不同的报告呈现。
-
-
 
 ### 3.1.1 --gcov-executable
 
@@ -203,49 +175,33 @@ gcovr -r .
 
 注意这里是可执行文件 gcov 而不是 gcovr，使用 `which` 命令可以看到 gcov 在 gcc 目录下。
 
-
-
 ### 3.1.2 --gcov-ignore-parse-errors
 
 告诉 gcov 忽略在分析过程中发现的错误，继续执行并生成覆盖率报告，即使存在某些解析错误。
-
-
 
 ### 3.1.3 --exclude-unreachable-branches
 
 排除不可抵达的分支。实际使用时我暂时没有尝试出此参数的具体效果，使用时尽量加上即可。
 
-
-
 ### 3.1.4 --print-summary
 
 在终端打印一个大致的统计数据。
-
-
 
 ### 3.1.5 --html
 
 生成 html 格式的覆盖率报告。
 
-
-
 ### 3.1.6 --html-details
 
 为每个覆盖率测试的文件生成详细的 html 格式报告。
-
-
 
 ### 3.1.7 --filter
 
 选在需要检测覆盖率的代码路径，添加后只检测 `--filter` 指定的目录或文件。
 
-
-
 ### 3.1.8 --exclude
 
 排除需要检测的目录或文件。
-
-
 
 ## 3.2 gcovr 注意事项
 
@@ -258,8 +214,6 @@ gcovr -r .
 当然，`--html-details` 参数也会生成一份综合性的报告，和 `--html` 生成的报告一样。
 
 也就是说 `--html` 生成内容是 `--html-details` 生成内容的真子集。
-
-
 
 ### 3.2.2 --filter and --exclude
 
@@ -277,8 +231,6 @@ gcovr -r .
 --exclude="/.*\.h"
 ```
 
-
-
 ---
 
 排除相对路径下对所有头文件的检测
@@ -287,8 +239,6 @@ gcovr -r .
 --exclude=".*\.h"
 ```
 
-
-
 ---
 
 排除所有头文件和桩库的检测，可以用 `|` 分隔
@@ -296,4 +246,3 @@ gcovr -r .
 ```shell
 --exclude=".*\.h|/home/$USER/gcov_demo/src/stub/"
 ```
-

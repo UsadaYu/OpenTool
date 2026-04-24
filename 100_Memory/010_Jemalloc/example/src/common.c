@@ -1,15 +1,12 @@
 #include "common.h"
 
-void *ex_alloc(int size) {
-  void *ptr;
-
-  ptr = (void *)malloc(size);
-  if (!(ptr)) {
-    printf("Malloc fail\n");
+void *ex_alloc(size_t size) {
+  void *ptr = malloc(size);
+  if (!ptr) {
+    fprintf(stderr, "Malloc fail\n");
     return NULL;
   }
 
   memset(ptr, 0, size);
-
   return ptr;
 }

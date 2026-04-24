@@ -1,5 +1,4 @@
-#ifndef SAMPLE_H
-#define SAMPLE_H
+#pragma once
 
 #define C_OR_CXX (1) // 0：C；1：C++
 
@@ -33,5 +32,3 @@ int smallestPrime(int m, int n);
 void deathFunc();
 
 void signalHandler();
-
-#endif // SAMPLE_H

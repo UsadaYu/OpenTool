@@ -1,18 +1,21 @@
-# cmake 注释方式说明 (1). 符号 `#` 可以用于单行注释 (2). 符号 `#[[ ]]` 可以用于多行注释
-#[[
-        hello cmake
-        ]]
-
 #[================================[
-cmake comments
+CMake Comments
 --------------
 
-(1) 符号 `#` 可以用于单行注释
+- (1) The symbol `#` can be used for single-line comments.
+e.g.,
+# Hello CMake
 
-(2) 符号 `#[[ ]]` 可以用于多行注释
+- (2) The symbol `#[[ ]]` can be used for multi-line comments.
+e.g.,
+#[[
+  Hello CMake
+]]
 
-(3) 多行注释时加上相等数量的 `=`
+- (3) When there are multi-line comments, add an equal number of `=`.
+e.g.,
 #[====
+  Hello CMake
 #]====]
 
 #]================================]

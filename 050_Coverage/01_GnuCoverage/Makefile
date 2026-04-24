@@ -28,7 +28,7 @@ TARGET := main
 PHONY := default
 default: mkdir $(TARGET)
 
-PHONY	+= mkdir
+PHONY += mkdir
 mkdir:
 	-@mkdir -p $(BINDIR_DIR)
 	-@mkdir -p $(C_OBJ_DIR)
@@ -43,6 +43,6 @@ $(CURDIR)/obj/$(plat)/%.o: $(SRC_FILE_DIR)/%.c
 
 PHONY += clean
 clean:
-	rm -rfv $(CURDIR)/bin $(CURDIR)/obj $(CURDIR)/coverage_report/*
+	rm -rfv $(CURDIR)/bin $(CURDIR)/obj $(CURDIR)/coverage_report
 
 .PHONY: $(PHONY)

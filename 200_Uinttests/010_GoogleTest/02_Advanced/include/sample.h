@@ -1,6 +1,3 @@
-#ifndef SAMPLE_H
-#define SAMPLE_H
+#pragma once
 
 bool isPrime(int num);
-
-#endif // SAMPLE_H
